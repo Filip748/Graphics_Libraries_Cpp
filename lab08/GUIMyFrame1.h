@@ -30,8 +30,8 @@ class GUIMyFrame1 : public MyFrame1
 		GUIMyFrame1( wxWindow* parent );
 	//// end generated class members
 
-  void Repaint();             // przerysowanie panelu
-  void Draw(wxDC& dc);        // rysowanie krajobrazu metoda "voxel space"
+  void Repaint();
+  void Draw(wxDC& dc);
 
 
 

@@ -6,13 +6,12 @@
 #include "PrepareData.cpp"
 
 namespace {
- const int    PANEL = 500;  // rozmiar panelu
- const int    N     = 250;  // rozdzielczosc regularnej siatki
- const double R     = 2.5;  // dziedzina funkcji: [-2.5, 2.5] x [-2.5, 2.5]
+ const int    PANEL = 500;
+ const int    N     = 250;
+ const double R     = 2.5;
 
  struct Point { double x, y, w; };
 
- // Interpolacja metoda Sheparda (wagi 1/d^2)
  double Shepard(const std::vector<Point>& pts, double x, double y)
  {
   double num = 0.0, den = 0.0;
@@ -28,7 +27,6 @@ namespace {
   return num / den;
  }
 
- // Kolor dla znormalizowanej wartosci v z zakresu [0,1]
  void ValueToColor(double v, bool color, unsigned char& r, unsigned char& g, unsigned char& b)
  {
   if (!color)
@@ -36,7 +34,6 @@ namespace {
    r = g = b = (unsigned char)(255.0 * v);
    return;
   }
-  // niebieski -> cyjan -> zielony -> zolty -> czerwony
   double t = 4.0 * v;
   double rr, gg, bb;
   if (t < 1.0)      { rr = 0.0;     gg = t;       bb = 1.0; }
@@ -53,7 +50,7 @@ GUIMyFrame1::GUIMyFrame1( wxWindow* parent )
 :
 MyFrame1( parent )
 {
- SetSizeHints(GetSize(), GetSize());      // okno nie moze zmieniac rozmiarow
+ SetSizeHints(GetSize(), GetSize());
 
  m_panel1->SetBackgroundStyle(wxBG_STYLE_PAINT);
  m_panel1->Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
@@ -111,7 +108,6 @@ void GUIMyFrame1::Repaint()
 
 void GUIMyFrame1::Draw(wxDC& dc)
 {
- // 1. Obracamy wszystkie punkty o zadany kat alfa
  double alpha = m_s_rotation->GetValue() * M_PI / 180.0;
  double ca = cos(alpha), sa = sin(alpha);
  std::vector<Point> pts(NoPoints);
@@ -121,13 +117,11 @@ void GUIMyFrame1::Draw(wxDC& dc)
   pts[k] = { x * ca - y * sa, x * sa + y * ca, FunctionData[k][2] };
  }
 
- // 2. Interpolujemy funkcje do regularnej siatki metoda Sheparda
  std::vector<double> grid(N * N);
  for (int j = 0; j < N; j++)
   for (int i = 0; i < N; i++)
    grid[j * N + i] = Shepard(pts, -R + 2.0 * R * i / (N - 1), -R + 2.0 * R * j / (N - 1));
 
- // 3. Wyznaczamy najmniejsza i najwieksza wartosc funkcji
  double fmin = grid[0], fmax = grid[0];
  for (double v : grid)
  {
@@ -136,12 +130,11 @@ void GUIMyFrame1::Draw(wxDC& dc)
  }
  double range = fmax - fmin;
 
- // 4. Rysujemy krajobraz metoda "voxel space"
- double theta  = (10.0 + 70.0 * m_s_tilt->GetValue() / 100.0) * M_PI / 180.0; // pochylenie
- double width  = 300.0;                 // szerokosc krajobrazu na ekranie
- double depth  = 250.0 * sin(theta);    // glebokosc krajobrazu na ekranie
- double skew   = 120.0 * sin(theta);    // przesuniecie w poziomie tylnej krawedzi
- double height = 150.0 * cos(theta);    // wysokosc odpowiadajaca zakresowi wartosci
+ double theta  = (10.0 + 70.0 * m_s_tilt->GetValue() / 100.0) * M_PI / 180.0;
+ double width  = 300.0;
+ double depth  = 250.0 * sin(theta);
+ double skew   = 120.0 * sin(theta);
+ double height = 150.0 * cos(theta);
  double x0     = (PANEL - width - skew) / 2.0;
  double yFront = (PANEL + depth + height) / 2.0;
  bool   color  = m_cb_color->IsChecked();
@@ -152,8 +145,8 @@ void GUIMyFrame1::Draw(wxDC& dc)
 
  for (int X = 0; X < PANEL; X++)
  {
-  int ybuf = -1;                        // najwyzszy dotad narysowany piksel w kolumnie
-  for (int j = 0; j < N; j++)           // od przodu do tylu
+  int ybuf = -1;
+  for (int j = 0; j < N; j++)
   {
    double fi = (X - x0 - j * skew / (N - 1)) * (N - 1) / width;
    if (fi < 0.0 || fi > N - 1) continue;
